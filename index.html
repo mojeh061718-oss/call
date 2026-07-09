@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Call</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Call" />
+  <meta name="theme-color" content="#000000" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============ SETUP ============ -->
+  <section id="screen-setup" class="screen setup active">
+    <h1>Fake Call</h1>
+
+    <div class="field">
+      <label for="caller-name">Caller name</label>
+      <input id="caller-name" type="text" placeholder="Mom" autocomplete="off" />
+    </div>
+
+    <div class="field">
+      <label for="caller-sub">Label under name</label>
+      <select id="caller-sub">
+        <option value="mobile" selected>mobile</option>
+        <option value="iPhone">iPhone</option>
+        <option value="home">home</option>
+        <option value="work">work</option>
+        <option value="">none</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="caller-photo">Caller photo (optional)</label>
+      <input id="caller-photo" type="file" accept="image/*" />
+      <button id="clear-photo" class="link-btn" type="button" hidden>Remove photo</button>
+    </div>
+
+    <div class="field">
+      <label>Ring after</label>
+      <div class="delay-grid" id="delay-grid">
+        <button type="button" data-delay="5">5 s</button>
+        <button type="button" data-delay="15">15 s</button>
+        <button type="button" data-delay="30" class="selected">30 s</button>
+        <button type="button" data-delay="60">1 min</button>
+        <button type="button" data-delay="120">2 min</button>
+        <button type="button" data-delay="300">5 min</button>
+      </div>
+      <div class="custom-delay">
+        <input id="custom-delay" type="number" inputmode="numeric" min="1" max="3600" placeholder="Custom (seconds)" />
+      </div>
+    </div>
+
+    <div class="field row">
+      <label for="ring-sound">Ringtone sound</label>
+      <input id="ring-sound" type="checkbox" checked />
+    </div>
+
+    <button id="start-btn" class="primary" type="button">Start</button>
+
+    <div class="hints">
+      <p><strong>While waiting</strong> the screen goes black, like a sleeping phone.</p>
+      <p><strong>Triple-tap</strong> the black screen to make it ring immediately.</p>
+      <p><strong>Press and hold</strong> the black screen for 2&nbsp;seconds to cancel.</p>
+      <p>Keep the app open — iOS pauses web apps that are closed or backgrounded.</p>
+    </div>
+  </section>
+
+  <!-- ============ IDLE (black waiting screen) ============ -->
+  <section id="screen-idle" class="screen idle"></section>
+
+  <!-- ============ INCOMING CALL ============ -->
+  <section id="screen-incoming" class="screen incoming">
+    <div class="call-bg" id="incoming-bg"></div>
+    <div class="incoming-top">
+      <div class="caller-name" id="incoming-name">Mom</div>
+      <div class="caller-sub" id="incoming-sub">mobile</div>
+    </div>
+
+    <div class="incoming-actions">
+      <div class="secondary-actions">
+        <div class="secondary-action">
+          <button class="round-btn small" type="button" aria-label="Remind Me">
+            <svg viewBox="0 0 24 24"><path d="M12 7a1 1 0 0 1 1 1v4.6l3 1.7a1 1 0 1 1-1 1.7l-3.5-2A1 1 0 0 1 11 13V8a1 1 0 0 1 1-1zm0-4a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg>
+          </button>
+          <span>Remind Me</span>
+        </div>
+        <div class="secondary-action">
+          <button class="round-btn small" type="button" aria-label="Message">
+            <svg viewBox="0 0 24 24"><path d="M12 3c5.5 0 10 3.6 10 8s-4.5 8-10 8c-1.2 0-2.4-.2-3.5-.5L4 21l1.3-3.9C3.2 15.6 2 13.4 2 11c0-4.4 4.5-8 10-8z"/></svg>
+          </button>
+          <span>Message</span>
+        </div>
+      </div>
+
+      <div class="main-actions">
+        <div class="main-action">
+          <button id="decline-btn" class="round-btn decline" type="button" aria-label="Decline">
+            <svg viewBox="0 0 24 24"><path d="M12 9c-3.2 0-6.2.9-8.7 2.6-.7.4-1.1 1.2-1 2l.2 1.7c.1.8.9 1.4 1.7 1.3l3-.4c.7-.1 1.3-.7 1.4-1.4l.2-1.5c1-.3 2.1-.4 3.2-.4s2.2.1 3.2.4l.2 1.5c.1.7.7 1.3 1.4 1.4l3 .4c.8.1 1.6-.5 1.7-1.3l.2-1.7c.1-.8-.3-1.6-1-2C18.2 9.9 15.2 9 12 9z"/></svg>
+          </button>
+          <span>Decline</span>
+        </div>
+        <div class="main-action">
+          <button id="accept-btn" class="round-btn accept" type="button" aria-label="Accept">
+            <svg viewBox="0 0 24 24"><path d="M6.6 3.2c.7-.2 1.5.1 1.9.7l1.7 2.7c.4.6.3 1.4-.1 2l-1.2 1.4c1 1.9 2.5 3.4 4.4 4.4l1.4-1.2c.6-.5 1.4-.5 2-.1l2.7 1.7c.6.4.9 1.2.7 1.9l-.6 2.1c-.2.8-1 1.4-1.8 1.3C9.9 19.3 4.7 14.1 3.9 6.4c-.1-.8.5-1.6 1.3-1.8l1.4-.4z"/></svg>
+          </button>
+          <span>Accept</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IN CALL ============ -->
+  <section id="screen-incall" class="screen incall">
+    <div class="call-bg" id="incall-bg"></div>
+    <div class="incall-top">
+      <div class="caller-name" id="incall-name">Mom</div>
+      <div class="call-timer" id="call-timer">00:00</div>
+    </div>
+
+    <div class="incall-grid">
+      <div class="grid-action">
+        <button class="round-btn grid toggle" id="mute-btn" type="button" aria-label="Mute">
+          <svg viewBox="0 0 24 24"><path d="M12 2a3.5 3.5 0 0 1 3.5 3.5v6a3.5 3.5 0 0 1-7 0v-6A3.5 3.5 0 0 1 12 2zm-6 9.5a1 1 0 0 1 2 0 4 4 0 0 0 8 0 1 1 0 0 1 2 0 6 6 0 0 1-5 5.9V20h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.6a6 6 0 0 1-5-5.9z"/></svg>
+        </button>
+        <span>mute</span>
+      </div>
+      <div class="grid-action">
+        <button class="round-btn grid" id="keypad-btn" type="button" aria-label="Keypad">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="18" cy="4" r="2"/><circle cx="6" cy="10" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="18" cy="10" r="2"/><circle cx="6" cy="16" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="18" cy="16" r="2"/><circle cx="12" cy="21" r="2"/></svg>
+        </button>
+        <span>keypad</span>
+      </div>
+      <div class="grid-action">
+        <button class="round-btn grid toggle" id="speaker-btn" type="button" aria-label="Speaker">
+          <svg viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zm11.5 6.5a1 1 0 0 1-1.4-1.4 3 3 0 0 0 0-4.2 1 1 0 1 1 1.4-1.4 5 5 0 0 1 0 7zm2.8 2.8a1 1 0 0 1-1.4-1.4 7 7 0 0 0 0-9.8 1 1 0 1 1 1.4-1.4 9 9 0 0 1 0 12.6z"/></svg>
+        </button>
+        <span>audio</span>
+      </div>
+      <div class="grid-action">
+        <button class="round-btn grid" type="button" aria-label="Add call">
+          <svg viewBox="0 0 24 24"><path d="M12 5a1 1 0 0 1 1 1v5h5a1 1 0 1 1 0 2h-5v5a1 1 0 1 1-2 0v-5H6a1 1 0 1 1 0-2h5V6a1 1 0 0 1 1-1z"/></svg>
+        </button>
+        <span>add call</span>
+      </div>
+      <div class="grid-action">
+        <button class="round-btn grid" type="button" aria-label="FaceTime">
+          <svg viewBox="0 0 24 24"><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm13 4.5 4-2.5a.7.7 0 0 1 1 .6v6.8a.7.7 0 0 1-1 .6l-4-2.5v-3z"/></svg>
+        </button>
+        <span>FaceTime</span>
+      </div>
+      <div class="grid-action">
+        <button class="round-btn grid" type="button" aria-label="Contacts">
+          <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2-7 4.5V20h14v-1.5c0-2.5-3-4.5-7-4.5z"/></svg>
+        </button>
+        <span>contacts</span>
+      </div>
+    </div>
+
+    <div class="end-row">
+      <button id="end-btn" class="round-btn decline" type="button" aria-label="End call">
+        <svg viewBox="0 0 24 24"><path d="M12 9c-3.2 0-6.2.9-8.7 2.6-.7.4-1.1 1.2-1 2l.2 1.7c.1.8.9 1.4 1.7 1.3l3-.4c.7-.1 1.3-.7 1.4-1.4l.2-1.5c1-.3 2.1-.4 3.2-.4s2.2.1 3.2.4l.2 1.5c.1.7.7 1.3 1.4 1.4l3 .4c.8.1 1.6-.5 1.7-1.3l.2-1.7c.1-.8-.3-1.6-1-2C18.2 9.9 15.2 9 12 9z"/></svg>
+      </button>
+    </div>
+
+    <!-- fake keypad sheet -->
+    <div id="keypad-sheet" class="keypad-sheet" hidden>
+      <div class="keypad-display" id="keypad-display"></div>
+      <div class="keypad-keys">
+        <button type="button" data-key="1">1<small>&nbsp;</small></button>
+        <button type="button" data-key="2">2<small>ABC</small></button>
+        <button type="button" data-key="3">3<small>DEF</small></button>
+        <button type="button" data-key="4">4<small>GHI</small></button>
+        <button type="button" data-key="5">5<small>JKL</small></button>
+        <button type="button" data-key="6">6<small>MNO</small></button>
+        <button type="button" data-key="7">7<small>PQRS</small></button>
+        <button type="button" data-key="8">8<small>TUV</small></button>
+        <button type="button" data-key="9">9<small>WXYZ</small></button>
+        <button type="button" data-key="*">*<small>&nbsp;</small></button>
+        <button type="button" data-key="0">0<small>+</small></button>
+        <button type="button" data-key="#">#<small>&nbsp;</small></button>
+      </div>
+      <button id="keypad-hide" class="link-btn" type="button">Hide</button>
+    </div>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
